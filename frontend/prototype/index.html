@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataSnap Setup</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="setup-shell">
+      <header class="app-header">
+        <a class="brand" href="#" aria-label="DataSnap home">
+          <span class="brand-mark">D</span>
+          <span>
+            <strong>DataSnap</strong>
+            <small>Adaptive form automation</small>
+          </span>
+        </a>
+        <div class="header-actions">
+          <button class="text-button" type="button">Saved workflows</button>
+          <button class="solid-button" type="button" id="finish-top">Save setup</button>
+        </div>
+      </header>
+
+      <section class="hero-strip">
+        <p class="eyebrow">Adaptive onboarding</p>
+        <h1>Load your information. DataSnap figures out the workflow.</h1>
+        <p>
+          Paste a personal profile, internal record, resume, government packet,
+          or any structured data. DataSnap classifies the use case, suggests the
+          right automation mode, and lets you confirm before anything runs.
+        </p>
+      </section>
+
+      <section class="setup-grid">
+        <aside class="profile-dock" aria-label="Detected workflow types">
+          <div class="dock-header">
+            <span>Likely workflows</span>
+            <button class="icon-button" type="button" aria-label="Add workflow">+</button>
+          </div>
+
+          <button class="profile-pill is-active" type="button" data-dock-workflow="Job Applications">
+            <img src="./assets/icon-jobs.png" alt="">
+            <span>
+              <strong>Job Applications</strong>
+              <small>LinkedIn, ATS, resumes</small>
+            </span>
+          </button>
+          <button class="profile-pill" type="button" data-dock-workflow="Data Entry">
+            <img src="./assets/icon-data-entry.png" alt="">
+            <span>
+              <strong>Data Entry</strong>
+              <small>Records into portals</small>
+            </span>
+          </button>
+          <button class="profile-pill" type="button" data-dock-workflow="Government Forms">
+            <img src="./assets/icon-government.png" alt="">
+            <span>
+              <strong>Government Forms</strong>
+              <small>Identity, benefits, permits</small>
+            </span>
+          </button>
+
+          <div class="dock-note">
+            <strong>Not locked in</strong>
+            <p>DataSnap can suggest a workflow, but you can correct it before automation starts.</p>
+          </div>
+        </aside>
+
+        <section class="question-card" aria-live="polite">
+          <div class="step-topline">
+            <span id="step-count">1 / 4</span>
+            <div class="step-dots" aria-hidden="true">
+              <span class="is-active"></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <article class="question-panel is-visible" data-step="0">
+            <img class="question-art" src="./assets/figure-detect.png" alt="">
+            <p class="eyebrow">Step one</p>
+            <h2>What information are you loading into DataSnap?</h2>
+            <p class="question-copy">
+              Paste a sample record, resume profile, applicant packet, or
+              customer data. This prototype uses local keyword inference to show
+              how the real classifier will feel.
+            </p>
+
+            <label class="input-block">
+              <span>Information sample</span>
+              <textarea id="info-input" rows="8">Resume profile for LinkedIn and ATS applications. Candidate has Python, Playwright, FastAPI, automation projects, GitHub portfolio, phone, email, work history, education, skills, and target roles like AI Automation Engineer.</textarea>
+            </label>
+
+            <div class="analysis-row">
+              <button class="solid-button" id="analyze-button" type="button">Analyze information</button>
+              <p id="analysis-note">Local preview only. No data leaves this browser.</p>
+            </div>
+          </article>
+
+          <article class="question-panel" data-step="1">
+            <img class="question-art" src="./assets/figure-profile.png" alt="">
+            <p class="eyebrow">Detected use case</p>
+            <h2>DataSnap thinks this is for <span id="detected-inline">job applications</span>.</h2>
+            <p class="question-copy">
+              Confirm the best fit. This controls the labels, field matching,
+              review rules, and suggested connectors.
+            </p>
+
+            <div class="choice-grid">
+              <button class="choice-card is-selected" type="button" data-choice-group="workflow" data-value="Job Applications">
+                <img src="./assets/icon-jobs.png" alt="">
+                <span>
+                  <strong>Job Applications</strong>
+                  <small>LinkedIn, Greenhouse, Workday, Lever, ATS forms.</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-choice-group="workflow" data-value="Data Entry">
+                <img src="./assets/icon-data-entry.png" alt="">
+                <span>
+                  <strong>Data Entry</strong>
+                  <small>Move structured records into internal or third-party portals.</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-choice-group="workflow" data-value="Government Forms">
+                <img src="./assets/icon-government.png" alt="">
+                <span>
+                  <strong>Government Forms</strong>
+                  <small>Identity, address, eligibility, public service forms.</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-choice-group="workflow" data-value="Client Intake">
+                <img src="./assets/icon-profile.png" alt="">
+                <span>
+                  <strong>Client Intake</strong>
+                  <small>KYC, healthcare onboarding, insurance, real estate.</small>
+                </span>
+              </button>
+            </div>
+          </article>
+
+          <article class="question-panel" data-step="2">
+            <img class="question-art" src="./assets/figure-sources.png" alt="">
+            <p class="eyebrow">Targets and sources</p>
+            <h2>Where will this information be used?</h2>
+            <p class="question-copy">
+              DataSnap can keep the source separate from the target. For example:
+              resume data from your profile, then target LinkedIn or an ATS form.
+            </p>
+
+            <div class="choice-grid">
+              <button class="choice-card is-selected" type="button" data-choice-group="target" data-value="LinkedIn / ATS">
+                <img src="./assets/icon-jobs.png" alt="">
+                <span>
+                  <strong>LinkedIn / ATS</strong>
+                  <small>Use profile data to fill job application forms.</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-choice-group="target" data-value="Web Portals">
+                <img src="./assets/icon-portal.png" alt="">
+                <span>
+                  <strong>Web Portals</strong>
+                  <small>Scan arbitrary websites and map fields with confidence.</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-choice-group="target" data-value="Slack Queue">
+                <img src="./assets/icon-slack.png" alt="">
+                <span>
+                  <strong>Slack Queue</strong>
+                  <small>Read approved work channels and extract actionable records.</small>
+                </span>
+              </button>
+              <button class="choice-card" type="button" data-choice-group="target" data-value="Government Site">
+                <img src="./assets/icon-government.png" alt="">
+                <span>
+                  <strong>Government Site</strong>
+                  <small>Use stricter review gates for identity-heavy forms.</small>
+                </span>
+              </button>
+            </div>
+          </article>
+
+          <article class="question-panel" data-step="3">
+            <img class="question-art" src="./assets/figure-guardrails.png" alt="">
+            <p class="eyebrow">Automation boundaries</p>
+            <h2>What should DataSnap never do without approval?</h2>
+            <p class="question-copy">
+              These defaults change depending on the detected workflow, but the
+              safest first version always keeps final actions human-approved.
+            </p>
+
+            <div class="rule-stack">
+              <label>
+                <input type="checkbox" checked>
+                <span>
+                  <strong>Final submit buttons</strong>
+                  <small>Applications, government forms, purchases, or real submissions.</small>
+                </span>
+              </label>
+              <label>
+                <input type="checkbox" checked>
+                <span>
+                  <strong>Sensitive personal fields</strong>
+                  <small>SSN, ID, birth date, payment, passwords, legal fields.</small>
+                </span>
+              </label>
+              <label>
+                <input type="checkbox" checked>
+                <span>
+                  <strong>External messages</strong>
+                  <small>Slack posts, emails, recruiter messages, customer-facing notes.</small>
+                </span>
+              </label>
+            </div>
+          </article>
+
+          <footer class="step-actions">
+            <button class="outline-button" id="back-button" type="button">Back</button>
+            <button class="solid-button" id="next-button" type="button">Continue</button>
+          </footer>
+        </section>
+
+        <aside class="summary-panel" aria-label="Current setup summary">
+          <div class="summary-top">
+            <span>Interpreted setup</span>
+            <button class="text-button small" type="button" id="reanalyze-button">Re-analyze</button>
+          </div>
+          <h3 id="summary-workflow">Job Applications</h3>
+          <p id="summary-line">Likely resume and applicant profile data</p>
+
+          <dl class="summary-list">
+            <div>
+              <dt>Confidence</dt>
+              <dd id="summary-confidence">89%</dd>
+            </div>
+            <div>
+              <dt>Target</dt>
+              <dd id="summary-target">LinkedIn / ATS</dd>
+            </div>
+            <div>
+              <dt>Detected fields</dt>
+              <dd id="summary-fields">skills, work history, contact, education</dd>
+            </div>
+            <div>
+              <dt>Review</dt>
+              <dd>Human approval on</dd>
+            </div>
+          </dl>
+
+          <div class="mini-preview">
+            <div class="preview-node">Info</div>
+            <span></span>
+            <div class="preview-node">Detect</div>
+            <span></span>
+            <div class="preview-node">Fill</div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

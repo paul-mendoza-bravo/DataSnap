@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Env / secrets
+.env
+.env.local
+settings.local.json
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Playwright / runtime
+screenshots/
+logs/
+browser_profile/
+.data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
