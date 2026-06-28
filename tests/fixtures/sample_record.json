@@ -1,0 +1,20 @@
+{
+  "data": {
+    "personal": {
+      "first_name": "María",
+      "last_name": "González",
+      "email": "maria.gonzalez@example.com",
+      "phone": "+1 (555) 010-7788",
+      "date_of_birth": "1990-04-12"
+    },
+    "address": {
+      "street_address": "742 Evergreen Terrace",
+      "city": "Austin",
+      "state": "Texas",
+      "zip_code": "73301"
+    },
+    "employment": {
+      "company": "Initech LLC"
+    }
+  }
+}

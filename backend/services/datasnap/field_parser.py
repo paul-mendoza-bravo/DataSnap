@@ -83,32 +83,91 @@ def _infer_category(key: str, value: str) -> str:
     return "str"
 
 
+def _stringify(value: Any) -> str:
+    """Render a JSON scalar exactly as the user would expect to see it."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def _singular(word: str) -> str:
+    w = word.strip()
+    lower = w.lower()
+    if lower.endswith("ies") and len(w) > 3:
+        return w[:-3] + "y"
+    if lower.endswith("ses") and len(w) > 3:
+        return w[:-2]
+    if lower.endswith("s") and not lower.endswith("ss") and len(w) > 1:
+        return w[:-1]
+    return w
+
+
 class RecordParser:
-    """Flattens a nested record dict into DataValue fields."""
+    """Flattens any nested record (dicts AND lists) into DataValue fields.
+
+    Runs entirely locally — no LLM, no network. Tenant data never leaves
+    the process, which is required for handling real customer records.
+    """
 
     def parse(self, data: dict[str, Any], profile_id: str = "current",
               display_name: str | None = None) -> DataProfile:
         fields: list[DataValue] = []
-        self._walk(data, parent_section="Information", out=fields)
+        self._walk(data, parent_section="Information", out=fields, key_prefix="")
         fields = self._dedupe(fields)
         name = display_name or self._display_name(fields)
         return DataProfile(profile_id=profile_id, display_name=name, fields=fields, raw=data)
 
-    def _walk(self, node: Any, parent_section: str, out: list[DataValue]) -> None:
-        if isinstance(node, dict):
-            for raw_key, val in node.items():
-                if isinstance(val, dict):
-                    self._walk(val, parent_section=_humanize(str(raw_key)), out=out)
-                elif isinstance(val, list):
-                    continue  # lists (e.g. repeated items) are out of scope for v1
-                elif val is not None and str(val).strip() != "":
-                    out.append(self._make_value(str(raw_key), str(val), parent_section))
+    def _walk(self, node: Any, parent_section: str, out: list[DataValue], key_prefix: str) -> None:
+        if not isinstance(node, dict):
+            return
+        for raw_key, val in node.items():
+            self._handle(str(raw_key), val, parent_section, out, key_prefix)
 
-    def _make_value(self, raw_key: str, value: str, section: str) -> DataValue:
-        key = _snake(raw_key)
-        category = _infer_category(key, value)
-        aliases = list(FIELD_ALIASES.get(key, [_humanize(raw_key).lower()]))
-        sensitive = any(h in key for h in SENSITIVE_HINTS)
+    def _handle(self, raw_key: str, val: Any, parent_section: str,
+                out: list[DataValue], key_prefix: str) -> None:
+        if isinstance(val, dict):
+            # Nested object → its own section. Keys stay un-prefixed so common
+            # fields (first_name, email…) still match form inputs cleanly.
+            self._walk(val, parent_section=_humanize(raw_key), out=out, key_prefix=key_prefix)
+        elif isinstance(val, list):
+            self._walk_list(raw_key, val, parent_section, out, key_prefix)
+        elif val is not None and _stringify(val).strip() != "":
+            key = f"{key_prefix}{_snake(raw_key)}" if key_prefix else _snake(raw_key)
+            out.append(self._make_value(key, raw_key, _stringify(val), parent_section))
+
+    def _walk_list(self, raw_key: str, items: list[Any], parent_section: str,
+                   out: list[DataValue], key_prefix: str) -> None:
+        items = [i for i in items if i is not None and (not isinstance(i, str) or i.strip() != "")]
+        if not items:
+            return
+
+        # List of scalars → one joined field (e.g. tags → "a, b, c").
+        if all(not isinstance(i, (dict, list)) for i in items):
+            key = f"{key_prefix}{_snake(raw_key)}" if key_prefix else _snake(raw_key)
+            joined = ", ".join(_stringify(i).strip() for i in items)
+            out.append(self._make_value(key, raw_key, joined, parent_section))
+            return
+
+        # List of objects/sublists → one numbered section per item, with
+        # index-prefixed keys so nothing collides or gets dropped.
+        singular = _singular(_humanize(raw_key))
+        for idx, item in enumerate(items, start=1):
+            section = f"{singular} {idx}"
+            item_prefix = f"{key_prefix}{_snake(raw_key)}_{idx}_"
+            if isinstance(item, dict):
+                self._walk(item, parent_section=section, out=out, key_prefix=item_prefix)
+            elif isinstance(item, list):
+                self._walk_list(raw_key, item, section, out, item_prefix)
+            else:
+                out.append(self._make_value(f"{item_prefix}{_snake(raw_key)}", raw_key,
+                                            _stringify(item), section))
+
+    def _make_value(self, key: str, raw_key: str, value: str, section: str) -> DataValue:
+        key = _snake(key)
+        base = _snake(raw_key)  # category/aliases use the bare field name, not the path
+        category = _infer_category(base, value)
+        aliases = list(FIELD_ALIASES.get(base, [_humanize(raw_key).lower()]))
+        sensitive = any(h in key for h in SENSITIVE_HINTS) or any(h in base for h in SENSITIVE_HINTS)
         return DataValue(
             key=key,
             label=_humanize(raw_key),
@@ -120,12 +179,15 @@ class RecordParser:
         )
 
     def _dedupe(self, fields: list[DataValue]) -> list[DataValue]:
-        seen: set[str] = set()
+        # Dedupe per (section, key): the same field name in two different
+        # sections is legitimately distinct data and must be preserved.
+        seen: set[tuple[str, str]] = set()
         out: list[DataValue] = []
         for f in fields:
-            if f.key in seen:
+            marker = (f.section, f.key)
+            if marker in seen:
                 continue
-            seen.add(f.key)
+            seen.add(marker)
             out.append(f)
         return out
 

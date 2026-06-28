@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f6f4ee;
+  --color-paper: #fffdfa;
+  --color-ink: #1f2423;
+  --color-muted: #6b706d;
+  --color-faint: #9a9e9a;
+  --color-line: #e4ded2;
+  --color-line-strong: #d1c7b8;
+  --color-accent: #173f3a;
+  --color-accent2: #2d756f;
+  --color-accent-soft: #e9f2ee;
+  --color-amber: #b07c1f;
+  --color-amber-soft: #faf3e3;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fadeUp 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }

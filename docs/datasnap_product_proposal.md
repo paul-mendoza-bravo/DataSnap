@@ -12,8 +12,7 @@ more credible position is:
 > DataSnap automates repetitive data intake, knowledge retrieval, form filling,
 > and status reporting while keeping people in control of sensitive decisions.
 
-This mirrors the best idea from OnSwitch OS: automate the friction, not the
-judgment.
+This reflects a simple principle: automate the friction, not the judgment.
 
 ## What DataSnap Can Do
 
@@ -26,7 +25,7 @@ The current DataSnap core already proves the most important automation layer:
 - Fill supported fields with Playwright.
 - Flag uncertain mappings for human review instead of guessing blindly.
 
-From OnSwitch OS, DataSnap can add the product layer around that core:
+Around that core, DataSnap can add a product layer:
 
 - Guided onboarding for first-time setup.
 - Source connectors such as Slack, pasted JSON, uploaded files, APIs, and

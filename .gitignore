@@ -28,3 +28,9 @@ browser_profile/
 Thumbs.db
 .vscode/
 .idea/
+
+# Private Utility Profit overlay — local-only, never publish
+backend/routers/providers.py
+backend/services/datasnap/provider_directory.py
+backend/services/datasnap/providers.json
+tests/test_provider_directory.py

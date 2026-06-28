@@ -188,8 +188,9 @@ backButton.addEventListener('click', () => setStep(state.step - 1));
 nextButton.addEventListener('click', () => {
   if (state.step === 0) analyzeInfo();
   if (state.step === 3) {
-    nextButton.textContent = 'Workflow saved';
+    nextButton.textContent = 'Opening workspace…';
     finishTop.textContent = 'Saved';
+    window.location.href = './app.html';
     return;
   }
   setStep(state.step + 1);
@@ -197,8 +198,8 @@ nextButton.addEventListener('click', () => {
 
 finishTop.addEventListener('click', () => {
   analyzeInfo();
-  setStep(3);
   finishTop.textContent = 'Saved';
+  window.location.href = './app.html';
 });
 
 infoInput.addEventListener('input', analyzeInfo);

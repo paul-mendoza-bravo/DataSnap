@@ -87,6 +87,12 @@ class FieldMapper:
         alias_scores = [self._similarity(haystack, self._tokens(alias)) for alias in aliases if alias]
         score = max(alias_scores or [0.0])
 
+        # An alias that exactly equals the field's own name/id/label is a
+        # near-certain match, even for generic words like "state" or "name".
+        primary = {self._tokens(t) for t in (field.name, field.id, field.label, field.ariaLabel) if t}
+        if any(self._tokens(alias) in primary for alias in aliases if alias):
+            score = max(score, 0.95)
+
         field_type = (field.type or "").lower()
         if value.category == "email" and field_type == "email":
             score += 0.25
